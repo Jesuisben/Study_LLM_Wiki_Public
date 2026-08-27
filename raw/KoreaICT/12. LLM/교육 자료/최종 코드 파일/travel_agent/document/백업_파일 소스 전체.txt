@@ -1,0 +1,1232 @@
+================================================
+\agents\communicator.py: 최종 결과 사용자 전달
+================================================
+from datetime import datetime
+
+from langchain_core.messages import AIMessage
+
+from chapter08.travel_agent.state import State
+
+def communicator(state: State):
+
+    report = state["final_report"]
+
+    if not report:
+        raise ValueError("final_report가 생성되지 않았습니다.")
+
+    print(report)
+
+    state["messages"].append(
+        AIMessage(content=report)
+    )
+
+    if not state["task_history"]:
+        raise RuntimeError("Task가 존재하지 않습니다.")
+
+    task = state["task_history"][-1]
+
+    task.done = True
+
+    task.done_at = datetime.now().strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
+
+    return state
+
+================================================
+\agents\executor.py: 최종 보고서 생성
+================================================
+from datetime import datetime
+
+from chapter08.travel_agent.state import State
+
+def executor_agent(state: State):
+
+    print("\n===== EXECUTOR 에이전트가 출력함 =====")
+
+    research = state["research_result"]
+
+    flight_price = research["flight"]["price"]
+
+    hotel_price = research["hotel"]["price"]
+
+    total_cost = flight_price + hotel_price
+
+    report = f"""
+출장 준비 완료
+
+■ 목적지
+{state["trip_plan"]["destination"]}
+
+■ 기간
+{state["trip_plan"]["period"]}
+
+■ 항공권
+{research["flight"]["route"]}
+{flight_price:,}원
+
+■ 호텔
+{research["hotel"]["hotel"]}
+{hotel_price:,}원
+
+■ 날씨
+{research["weather"]["weather"]}
+{research["weather"]["temperature"]}
+
+■ 총 예상비용
+{total_cost:,}원
+
+■ 체크리스트
+- 노트북
+- 충전기
+- 명함
+- 출장비 카드
+"""
+
+    state["final_report"] = report
+
+    task = state["task_history"][-1]
+
+    task.done = True
+
+    task.done_at = datetime.now().strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
+
+    return state
+================================================
+\agents\research.py : 항공권/호텔/날씨 정보 등을 조사하는 Agent입니다.
+================================================
+import json, sys
+from datetime import datetime
+
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import PromptTemplate
+from chapter08.travel_agent.state import State
+from travel_agent.models.trip_plan import TripPlan
+
+'''
+함수 이름을 콘솔 창에 출력하는 방법
+import sys
+
+def planner_agent():
+    print(f"{sys._getframe().f_code.co_name}에서 수행됨")
+'''
+
+def planner_agent(state: State, model):
+
+    prompt = PromptTemplate.from_template(
+        """
+        너는 출장 계획을 수립하는 Planner AI야.
+        사용자의 요청을 분석하여 출장 계획을 JSON으로 작성해줘.
+
+        [입력]
+        messages: {messages}
+
+        [출력 형식(JSON만 반환)]
+        {{
+          "destination": "",
+          "period": "",
+          "need_flight": True,
+          "need_hotel": True,
+          "need_weather": True,
+          "summary": ""
+        }}
+        """
+    )
+
+    chain = prompt | model | StrOutputParser()
+
+    result = chain.invoke({
+        "messages": state["messages"]
+    })
+
+    # print(f"\n{sys._getframe().f_code.co_name} result 확인")
+    # print(result)
+
+    # LLM 결과를 실제 state에 반영
+    try:
+        # LLM이 Markdown 코드블록까지 함께 반환하는 경우입니다.
+        result = result.replace("```json", "")
+        result = result.replace("```", "")
+        result = result.strip()
+
+        print(f"\n{sys._getframe().f_code.co_name} result 보정")
+        print(result)
+
+        trip_plan = json.loads(result)
+
+    except Exception:
+        print(f"{sys._getframe().f_code.co_name}에서 예외 발생")
+        trip_plan = {
+            "destination": "unknown",
+            "period": "unknown",
+            "need_flight": True,
+            "need_hotel": True,
+            "need_weather": True,
+            "summary": ""
+        }
+
+    trip_plan = TripPlan(**json.loads(result))
+    state["trip_plan"] = trip_plan
+
+    task = state["task_history"][-1]
+    task.done = True # 작업 완료
+    task.done_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S") # 작업 완료 시간
+
+    return state
+================================================
+\models\research_result.py
+================================================
+from langchain_core.messages import AIMessage
+
+from chapter08.travel_agent.state import State
+from chapter08.travel_agent.tools.weather_api import get_weather
+from chapter08.travel_agent.tools.airport_api import search_flight
+
+# from chapter08.travel_agent.tools.travel_tools import search_flight
+from chapter08.travel_agent.tools.travel_tools import search_hotel
+# from chapter08.travel_agent.tools.travel_tools import get_weather
+
+from datetime import datetime
+
+from travel_agent.models.research_result import ResearchResult, FlightInfo, HotelInfo, WeatherInfo
+
+
+# import inspect
+#
+# print(get_weather)
+# print(get_weather.__module__)
+# print(inspect.getfile(get_weather))
+# print(inspect.signature(get_weather))
+
+
+def research_agent(state: State):
+    # TripPlan은 Pydantic BaseModel이므로,
+    # 따라서 사전 접근 방식 말고 속성(attribute)으로 접근하는 것을 권장합니다.
+    print("trip_plan =", state["trip_plan"])
+    print("type =", type(state["trip_plan"]))
+
+    print('\nstate 정보 출력')
+    print(state)
+
+    print('\nstate 정보 출력')
+    print(state.keys())
+
+    departure = state["departure"] # 출발지
+    destination = state["trip_plan"].destination # 도착지
+    departure_date = state["start_date"]
+    flight = search_flight(departure, destination, departure_date) # 출장 시작일
+
+    hotel = search_hotel(destination)
+
+    # weather = get_weather(destination)
+    # weather 변수에 반환된는 결과는 다음과 같습니다.
+    # {'location': '제주', 'weather': '흐림', 'temperature': '31도'}
+    weather = get_weather(
+        destination=state["destination"],
+        target_date=state["start_date"],
+        base_date=datetime.today().strftime("%Y%m%d")
+    )
+
+    state["research_result"] = ResearchResult(
+        flight=FlightInfo(**flight),
+        hotel=HotelInfo(**hotel),
+        weather=WeatherInfo(**weather)
+    )
+
+    state["messages"].append(
+        AIMessage(
+            "[Research] 조사 완료"
+        )
+    )
+
+    task = state["task_history"][-1]
+
+    task.done = True
+
+    return state
+
+================================================
+\agents\supervisor.py : 출장 준비를 제공해주는 AI 시스템의 Supervisor(관리자) 클래스입니다.
+================================================
+from langchain_core.messages import AIMessage
+from langchain_core.prompts import PromptTemplate
+
+from chapter08.travel_agent.models.task import Task
+from chapter08.travel_agent.state import State
+
+def supervisor(state: State, model):
+    prompt = PromptTemplate.from_template(
+        """
+            너는 출장 준비 AI 시스템의 Supervisor(관리자)야.
+
+            사용자의 대화를 분석하여 다음 에이전트 중 하나를 반드시 선택해줘.
+
+            [선택 가능한 에이전트]
+            - planner: 출장 계획 수립 (목적지, 기간 등 결정)
+            - research: 항공권/호텔/날씨 정보 조사
+            - executor: 최종 보고서 생성
+            - communicator: 최종 결과 사용자 전달
+
+            [현재 상태]
+            - messages: {messages}
+            - task_history: {task_history}
+
+            [규칙]
+            1. 반드시 하나의 agent만 선택한다.
+            2. 이전 task_history를 참고하여 순차적으로 진행한다.
+            3. 이미 planner가 끝났다면 research로 넘어간다.
+            4. research가 끝났다면 executor로 간다.
+            5. executor 이후에는 communicator로 간다.
+            6. 사용자가 새로운 요청을 하면 다시 planner로 시작할 수 있다.
+
+            [출력 형식]
+            반드시 JSON 형태로 출력한다.
+
+            {{
+              "agent": "planner | research | executor | communicator",
+              "description": "왜 이 에이전트를 선택했는지 간단한 이유"
+            }}
+        """
+    )
+
+    chain = prompt | model.with_structured_output(Task)
+
+    task = chain.invoke(
+        {
+            "messages": state["messages"],
+            "task_history": state["task_history"]
+        }
+    )
+
+    state["task_history"].append(task)
+
+    state["messages"].append(
+        AIMessage(f"[Supervisor] {task}")
+    )
+
+    return state
+
+
+def supervisor_router(state: State):
+    task = state["task_history"][-1]
+
+    return task.agent
+================================================
+\graph\workflow.py
+================================================
+from langgraph.constants import START, END
+from langgraph.graph import StateGraph
+
+from chapter08.travel_agent.state import State
+
+# 관련 함수들 import 하기
+from chapter08.travel_agent.agents.supervisor import (
+    supervisor,
+    supervisor_router
+)
+
+from chapter08.travel_agent.agents.planner import planner_agent
+
+from chapter08.travel_agent.agents.research import research_agent
+
+from chapter08.travel_agent.agents.executor import executor_agent
+
+from chapter08.travel_agent.agents.communicator import communicator
+
+
+
+def create_graph(model):
+    travel_graph = StateGraph(State)
+
+    # 2번째 매개 변수의 lambda 수식은
+    # state만 입력 받아서 supervisor(state, model)를 대신 호출해주는 함수입니다.
+    # 이런 기법을 Closure 또는 Partial Application이라고 합니다.
+    travel_graph.add_node(
+        "supervisor",
+        lambda state: supervisor(state, model)
+    )
+
+    '''
+    4. lambda 없이 쓰면?
+다음과 같이 작성할 수도 있습니다.
+def supervisor_node(state):
+    return supervisor(state, model)
+그리고
+travel_graph.add_node(
+    "supervisor",
+    supervisor_node
+)
+
+완전히 동일합니다.
+    '''
+
+    travel_graph.add_node(
+        "planner",
+        lambda state: planner_agent(state, model)
+    )
+
+    travel_graph.add_node(
+        "research",
+        research_agent
+    )
+
+    travel_graph.add_node(
+        "executor",
+        executor_agent
+    )
+
+    travel_graph.add_node(
+        "communicator",
+        communicator
+    )
+
+    # 시작 노드
+    travel_graph.add_edge(
+        START,
+        "supervisor"
+    )
+
+    # supervisor 분기
+    travel_graph.add_conditional_edges(
+        "supervisor",
+        supervisor_router,
+        {
+            "planner": "planner",
+            "research": "research",
+            "executor": "executor",
+            "communicator": "communicator"
+        }
+    )
+
+    # 후속 흐름
+    travel_graph.add_edge(
+        "planner",
+        "research"
+    )
+
+    travel_graph.add_edge(
+        "research",
+        "executor"
+    )
+
+    travel_graph.add_edge(
+        "executor",
+        "communicator"
+    )
+
+    travel_graph.add_edge(
+        "communicator",
+        END
+    )
+
+    return travel_graph.compile()
+================================================
+\models\research_result.py
+================================================
+from pydantic import BaseModel, Field
+
+
+class FlightInfo(BaseModel):
+    """항공편 정보"""
+
+    route: str = Field(
+        default="",
+        description="항공 노선"
+    )
+
+    price: float = Field(
+        default=0.0,
+        description="항공권 가격"
+    )
+
+
+class HotelInfo(BaseModel):
+    """호텔 정보"""
+
+    hotel: str = Field(
+        default="",
+        description="호텔명"
+    )
+
+    price: float = Field(
+        default=0.0,
+        description="숙박 가격"
+    )
+
+
+class WeatherInfo(BaseModel):
+    """날씨 정보"""
+
+    location: str = Field(
+        default="",
+        description="지역"
+    )
+
+    weather: str = Field(
+        default="",
+        description="날씨"
+    )
+
+    temperature: float = Field(
+        default=0.0,
+        description="기온"
+    )
+
+class ResearchResult(BaseModel):
+    """조사 결과"""
+
+    flight: FlightInfo = Field(default_factory=FlightInfo)
+
+    hotel: HotelInfo = Field(default_factory=HotelInfo)
+
+    weather: WeatherInfo = Field(default_factory=WeatherInfo)
+================================================
+\models\task.py
+================================================
+from typing import Literal
+from pydantic import BaseModel, Field
+
+'''
+Task 클래스
+LLM이 수행해야 할 작업을 하나씩 관리하는 "작업(Task) 객체"입니다.
+여행 계획을 세우는 과정에서 각 에이전트에게 어떤 일을 시킬지 기록하고, 완료 여부를 관리하는 역할을 합니다.
+'''
+
+#
+class Task(BaseModel):
+    # 실행할 에이전트 종류를 제한 (4가지 중 하나만 허용)
+    agent: Literal[
+        "planner",
+        "research",
+        "executor",
+        "communicator"
+    ] = Field(...) # Pydantic 내부에서 Field(...)는 '이 필드는 Required'라는 의미입니다.
+
+    # 작업 완료 여부
+    done: bool = False
+
+    # 작업 설명 (슈퍼바이저가 생성하는 task 내용)
+    description: str
+
+    # 작업 완료 시간 (문자열로 저장)
+    done_at: str = ""
+
+    # Task 객체를 dict 형태로 변환 (저장/직렬화용)
+    def to_dict(self):
+        return {
+            "agent": self.agent,
+            "done": self.done,
+            "description": self.description,
+            "done_at": self.done_at
+        }
+
+================================================
+\models\trip_plan.py
+================================================
+from pydantic import BaseModel, Field
+
+
+class TripPlan(BaseModel):
+    """출장 계획 정보"""
+
+    departure: str = Field(
+        default="",
+        description="출장 출발지"
+    )
+
+    destination: str = Field(
+        default="",
+        description="출장 목적지"
+    )
+
+    start_date: str = Field(
+        default="",
+        description="출장 시작일"
+    )
+
+    end_date: str = Field(
+        default="",
+        description="출장 종료일"
+    )
+
+    period: str = Field(
+        default="",
+        description="출장 기간"
+    )
+
+    need_flight: bool = Field(
+        default=True,
+        description="항공편 예약 필요 여부"
+    )
+
+    need_hotel: bool = Field(
+        default=True,
+        description="호텔 예약 필요 여부"
+    )
+
+    need_weather: bool = Field(
+        default=True,
+        description="날씨 정보 조사 필요 여부"
+    )
+
+    summary: str = Field(
+        default="",
+        description="출장 계획 요약"
+    )
+# end class TripPlan
+================================================
+\tools\airport_api.py
+================================================
+'''
+다음 코드는 "한국공항공사_실시간 항공기 운항정보 조회_GW"에 대한 크롤링을 위한 코드입니다.
+잘못된 것이 있으면 수정해주세요
+'''
+
+import os, sys
+import requests
+
+from dotenv import load_dotenv
+from chapter08.travel_agent.tools.constants import AIRPORT_CODES
+load_dotenv()
+
+SERVICE_KEY = os.getenv("DATA_GO_API_KEY")
+
+if not SERVICE_KEY:
+    raise ValueError(
+        "API KEY 환경 변수가 존재하지 않습니다."
+    )
+
+def search_flight(
+        departure: str,
+        destination: str,
+        departure_date: str,
+        adults: int = 1
+):
+    """
+    한국공항공사 실시간 항공기 운항정보 조회
+
+    Args:
+        departure : 출발 공항명, 예) 서울, 김포
+        destination : 도착 공항명, 예) 제주
+        departure_date : 조회 날짜, 예) 2026-08-01
+        adults : 탑승 인원(호환성을 위한 파라미터)
+
+    Returns:
+        항공 운항 정보 리스트
+    """
+
+    url = (
+        "https://apis.data.go.kr/B551178/flight-status" + '/info'
+    )
+
+    '''
+    한국공항공사_실시간 항공기 운항정보 조회_GW 페이지 확인
+    https://www.data.go.kr/iim/api/selectAPIAcountView.do
+    '''
+    params = {
+        "serviceKey": SERVICE_KEY,
+        "pageNo": 1,
+        "numOfRows": 10,
+        "type": "json",
+        "from_time": "0000",
+        "to_time": "2400",
+        "airport": AIRPORT_CODES[departure],
+        "schLineType":"D",
+        "schAirCode":AIRPORT_CODES[destination],
+        "schIOType":'I' # 출발과 도착을 동시 지정할 수 없음(배타적)
+    }
+
+    response = requests.get(
+        url,
+        params=params,
+        timeout=10
+    )
+
+    # print("\nURL :", response.url)
+    # print("\nSTATUS :", response.status_code)
+
+    # print('응답 JSON')
+    # print(f'\n{response.text}')
+
+    # response.raise_for_status()
+
+    data = response.json()
+    # print(data)
+
+    flights = []
+
+    items = (
+        data
+        .get("response", {})
+        .get("body", {})
+        .get("items", {})
+        .get("item", [])
+    )
+    print(f"\n{sys._getframe().f_code.co_name}에서 수행됨")
+    print(f'필터링 전 운행 회수 : {len(items)}')
+
+    for item in items:
+        if item.get('airport') == AIRPORT_CODES[destination] and item.get('city') == AIRPORT_CODES[departure]:
+            flight = {
+                "flight_number": item.get("airFln"),
+                "airline": item.get("airlineKorean"),
+                "departure": item.get("boardingKor"),
+                "arrival": item.get("arrivedKor"),
+                "departure_airport": item.get("airport"),
+                "arrival_airport": item.get("city"),
+                "scheduled_time": item.get("std"),
+                "estimated_time": item.get("etd"),
+                "status": item.get("rmkKor"),
+                "status_eng": item.get("rmkEng"),
+                "gate": item.get("gate"),
+                "line": item.get("line"),
+                "io": item.get("io")
+            }
+
+            flights.append(flight)
+        # end if
+
+    print(f"\n{sys._getframe().f_code.co_name}에서 수행됨")
+    print(f'최종 필터링된 운행 회수 : {len(flights)}')
+    return flights
+########################################################################
+# 테스트
+########################################################################
+if __name__ == "__main__":
+
+    result = search_flight(
+        departure="김해", #
+        destination="김포", #
+        departure_date="2026-07-15"
+    )
+
+    from pprint import pprint
+
+    pprint(result)
+================================================
+\tools\constants.py
+================================================
+"""
+Travel Agent 공통 상수
+"""
+
+############################################################
+# 공항 목록 (Streamlit ComboBox용)
+############################################################
+
+AIRPORT_LIST = [
+    "김포(GMP)",
+    "인천(ICN)",
+    "제주(CJU)",
+    "김해(PUS)",
+    "대구(TAE)"
+]
+
+############################################################
+# 공항명 → IATA 코드
+############################################################
+
+AIRPORT_CODES = {
+    "김포": "GMP",
+    "인천": "ICN",
+    "김해": "PUS",
+    "제주": "CJU",
+    "부산": "PUS",
+    "대구": "TAE",
+    "광주": "KWJ",
+    "울산": "USN",
+    "청주": "CJJ"
+}
+
+############################################################
+# 항공사 코드
+############################################################
+
+AIRLINE_CODES = {
+    "KE": "대한항공",
+    "OZ": "아시아나항공",
+    "LJ": "진에어",
+    "TW": "티웨이항공",
+    "7C": "제주항공",
+    "BX": "에어부산",
+    "RS": "에어서울"
+}
+================================================
+\tools\travel_tools.py
+================================================
+
+# def search_flight(destination):
+#
+#     return {
+#         "route": f"김포 → {destination}",
+#         "price": 89000
+#     }
+
+
+def search_hotel(destination):
+
+    return {
+        "hotel": f"{destination} 비즈니스 호텔",
+        "price": 120000
+    }
+
+
+# def get_weather(destination):
+#
+#     return {
+#         "location": destination,
+#         "weather": "맑음",
+#         "temperature": "27도"
+#     }
+
+'''
+(1) search_flight()
+국내 출장을 기준으로 하면
+
+가장 추천
+한국공항공사(OpenAPI)
+제공
+공항 목록
+운항 스케줄
+출도착 정보
+실시간 운항
+
+장점
+무료
+공공 API
+국내공항 정보 매우 정확
+
+단점
+가격은 없습니다.
+가격까지 필요하면
+국내에는 공개 API가 거의 없습니다.
+
+
+한국공항공사_실시간 항공기 운항정보 조회_GW
+한국공항공사_항공기 운항 스케줄 정보_GW
+
+보통
+Amadeus
+Skyscanner
+AviationStack
+
+같은 해외 API를 사용합니다.
+국내 여행사들은
+하나투어
+모두투어
+인터파크
+등 자체 API를 외부에 거의 공개하지 않습니다.
+
+그래서
+국내공항정보
+Amadeus
+조합을 가장 많이 사용합니다.
+
+(2) search_hotel()
+여기가 조금 어렵습니다.
+국내에는 공개 API가 거의 없습니다.
+추천 순서는
+① Agoda
+② Booking
+③ Expedia
+④ Hotels.com
+입니다.
+
+국내 호텔도 대부분 조회됩니다.
+국내 업체
+야놀자
+여기어때
+API는 거의 공개되어 있지 않습니다.
+파트너 계약이 필요합니다.
+
+(3) get_weather()
+이건 국내 API가 아주 좋습니다.
+가장 추천
+기상청 단기 예보 API
+장점
+무료
+매우 정확
+국내 최고
+
+단점
+좌표 변환이 조금 귀찮습니다.
+조금 쉬운 것은
+OpenWeatherMap
+입니다.
+하지만
+국내 출장이 많다면
+기상청 API를 추천드립니다.
+'''
+================================================
+\tools\weather_api.py
+================================================
+'''
+공공 데이터 포털에서
+https://www.data.go.kr/
+
+단계 01 : APi 키 발급 받기
+단계 02 :
+    기상청_단기예보 조회서비스
+    에서 활용 신청하기
+
+'''
+import os
+import requests
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SERVICE_KEY = os.getenv("DATA_GO_API_KEY")
+
+# 지역명 -> 해당 지역의 기상청 격자 좌표(nx, ny)
+# nx와 ny는 기상청이 자체적으로 정의한 격자 좌표이며, API는 이 좌표를 기준으로 해당 지역의 예보 데이터를 조회합니다.
+GRID = {
+    "서울": (60, 127),
+    "인천": (55, 124),
+    "수원": (60, 121),
+    "대전": (67, 100),
+    "대구": (89, 90),
+    "부산": (98, 76),
+    "광주": (58, 74),
+    "울산": (102, 84),
+    "제주": (52, 38)
+}
+
+
+# def get_weather(destination: str, target_date: str):
+def get_weather(
+            destination: str,
+            target_date: str,
+            base_date: str,
+            base_time: str = "0800"
+    ):
+
+    """
+    destination : 지역명 (예: '제주')
+    target_date : YYYYMMDD 형식
+    base_date :예보가 발표된 날짜입니다.
+    """
+
+    if destination not in GRID:
+        raise ValueError(f"지원하지 않는 지역입니다 : {destination}")
+
+    nx, ny = GRID[destination]
+
+    url = (
+        "https://apis.data.go.kr/1360000/"
+        "VilageFcstInfoService_2.0/getVilageFcst"
+    )
+
+    params = {
+        "serviceKey": SERVICE_KEY,
+        "pageNo": "1",
+        "numOfRows": "1000",
+        "dataType": "JSON",
+        "base_date": base_date,
+        "base_time": base_time,
+        "nx": nx,
+        "ny": ny
+    }
+
+    response = requests.get(
+        url,
+        params=params
+    )
+
+    print(f'get_weather 함수 HTTP 응답 코드 : {response.status_code}')
+    # print(response.url)
+    # print(response.text)
+
+    data = response.json()
+
+    items = data["response"]["body"]["items"]["item"]
+
+    weather = ""
+    temperature = ""
+
+    for item in items:
+
+        # 원하는 날짜만 선택
+        if item["fcstDate"] != target_date: # fcstDate : 실제로 예보하는 날짜입니다.
+            continue
+
+        # 12시 예보만 사용
+        if item["fcstTime"] != "1200":
+            continue # 같을 경우에만 해당 for 구문이 실행됨
+
+        if item["category"] == "TMP":
+            temperature = item["fcstValue"] + "도"
+
+        elif item["category"] == "SKY":
+
+            code = item["fcstValue"]
+
+            if code == "1":
+                weather = "맑음"
+
+            elif code == "3":
+                weather = "구름많음"
+
+            elif code == "4":
+                weather = "흐림"
+
+    return {
+        "location": destination,
+        "weather": weather,
+        "temperature": temperature
+    }
+# end def get_weather
+
+
+if __name__ == "__main__":
+    # "2026년 7월 14일에 발표된 예보를 이용하여 2026년 7월 15일 제주의 날씨를 알려줘."
+    weather = get_weather(
+        destination="제주",
+        target_date="20260715",
+        base_date="20260715"
+    )
+
+    print('weather')
+    print(weather)
+================================================
+\utils\file_utils.py
+================================================
+import json
+import os
+
+def save_state(state, filename):
+    os.makedirs("data", exist_ok=True) # data 폴더 생성
+
+    state_dict = {} # JSON으로 저장할 데이터
+
+    # 대화 메시지 저장
+    state_dict["messages"] = [
+        (m.__class__.__name__, m.content)
+        for m in state["messages"]
+    ]
+
+    # 작업 이력 저장
+    state_dict["task_history"] = [
+        thistask.to_dict()
+        for thistask in state["task_history"]
+    ]
+
+    # 나머지 상태 정보 저장
+    state_dict["trip_plan"] = state["trip_plan"]
+    state_dict["research_result"] = state["research_result"]
+    state_dict["final_report"] = state["final_report"]
+
+    # JSON 파일로 저장
+    with open(
+            f"data/{filename}.json",
+            "w",
+            encoding="utf-8"
+    ) as f:
+        json.dump(
+            state_dict,
+            f,
+            ensure_ascii=False,
+            indent=4
+        )
+================================================
+main.py
+================================================
+import streamlit as st
+import sys
+import os
+
+from travel_agent.models.research_result import ResearchResult
+from travel_agent.models.trip_plan import TripPlan
+
+# 현재 파일의 위치에서 /상위/상위 디렉토리도 검색 폴더로 등록하는 기능(가장 상단에 둘것)
+sys.path.append(
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "../..")
+    )
+)
+
+from datetime import date
+
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+
+from langchain_core.messages import (
+    SystemMessage,
+    HumanMessage
+)
+
+from chapter08.travel_agent.tools.constants import AIRPORT_LIST
+from chapter08.travel_agent.graph.workflow import create_graph
+from chapter08.travel_agent.state import State
+
+load_dotenv()
+
+model = ChatOpenAI(model="gpt-4o")
+
+graph = create_graph(model)
+
+st.set_page_config(
+    page_title="출장 Travel Agent",
+    layout="wide"
+)
+
+st.title("✈️ 출장 Travel Agent")
+
+# 최초 한번만 생성
+if "state" not in st.session_state:
+    st.session_state.state = State(
+        messages=[
+            SystemMessage(
+                content="너는 사용자의 출장 계획을 생성하고 관리해주는 AI 에이전트이다."
+            )
+        ],
+        task_history=[],
+        trip_plan=TripPlan(),
+        research_result=ResearchResult(),
+        final_report=""
+    )
+
+state = st.session_state.state
+
+#########################################################
+
+#########################################################
+
+# 출발지 / 도착지 같은 행 배치
+col1, col2 = st.columns(2)
+
+with col1:
+    departure = st.selectbox(
+        "출발 공항",
+        AIRPORT_LIST
+    )
+
+with col2:
+    destination = st.selectbox(
+        "도착 공항",
+        AIRPORT_LIST,
+        index=2
+    )
+
+# 출장 기간
+today = date.today();
+
+col3, col4 = st.columns(2)
+
+with col3:
+    start_date = st.date_input(
+        "출장 시작일",
+        min_value=today
+    )
+
+with col4:
+    end_date = st.date_input(
+        "출장 종료일",
+        min_value=today
+    )
+
+#########################################################
+
+#########################################################
+
+if st.button("출장 계획 생성"):
+    departure = departure.split("(")[0]  # '김포(GMP)'를 '김포'로 변경
+    destination = destination.split("(")[0]
+    print(f'main.py : 출발지 : {departure}, 도착지 : {destination}')
+
+    question = f"""
+    출발지는 {departure}이고,
+    출장 목적지는 {destination}이며,
+    출장 기간은 {start_date}부터 {end_date}까지입니다.
+
+    출장 계획을 세워 주세요.
+    """
+
+    state["messages"].append(
+        HumanMessage(question)
+    )
+
+    state["departure"] = departure  # 출발지
+    state["destination"] = destination  # 도착지
+    state["start_date"] = start_date.strftime("%Y%m%d")  # 출장 시작일
+    state["end_date"] = end_date.strftime("%Y%m%d")  # 출장 종료일
+
+    state = graph.invoke(state)
+
+    st.session_state.state = state
+
+#########################################################
+# 다음 구문들은 graph.invoke() 이후 의미 있는 데이터가 있을 시 if가 실행이 됩니다.
+if state["trip_plan"]:
+    st.subheader("출장 계획")
+
+    st.write(state["trip_plan"])
+
+#########################################################
+
+if state["research_result"]:
+    st.subheader("조사 결과")
+
+    st.write(state["research_result"])
+
+#########################################################
+
+if state["final_report"]:
+    st.subheader("최종 보고서")
+
+    st.markdown(state["final_report"])
+
+================================================
+\state.py
+================================================
+from typing import TypedDict, List
+from langchain_core.messages import AnyMessage
+from chapter08.travel_agent.models.task import Task
+from chapter08.travel_agent.models.trip_plan import TripPlan
+from chapter08.travel_agent.models.research_result import ResearchResult
+
+# TypedDict
+# 일반적인 딕셔너리는 아무 키나 넣을 수 있습니다.
+# TypedDict를 사용하면 어떤 키가 있어야 하고, 각 키의 값이 어떤 타입인지를 정의할 수 있습니다.
+# List는 리스트 안에 어떤 타입의 데이터가 들어가는지를 한정하기 위하여 사용하나 클래스입니다.
+
+class State(TypedDict):
+    # 대화 메시지 기록 (user / AI / system 메시지 전체)
+    messages: List[AnyMessage]
+
+    # 에이전트 실행 이력 (planner, research 등 task 단위 기록)
+    task_history: List[Task]
+
+    # 출장 계획 정보 (목적지, 기간, 필요 여부 등)
+    # trip_plan: dict
+    trip_plan: TripPlan
+
+    # 조사 결과 (항공, 호텔, 날씨 정보)
+    research_result: ResearchResult # 이 항목도 TripPlan 형식으로 만들기
+
+    # 최종 생성된 보고서
+    final_report: str
+
+# end class State
+================================================
+
+================================================
+
+================================================
+
+================================================
+
+================================================
+
+================================================
+
+================================================
+
+================================================
+
+================================================
+
+================================================

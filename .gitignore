@@ -1,0 +1,37 @@
+# Obsidian 개인 환경
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/plugins/
+
+# Obsidian 휴지통
+.trash/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Secret / 환경변수
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials.json
+secrets.json
+auth.json
+application-secret.yml
+application-secret.yaml
+application-secret.properties
+terraform.tfvars
+*.tfstate
+*.tfstate.*
+id_rsa
+id_ed25519
+
+# 생성 캐시
+__pycache__/
+*.py[cod]

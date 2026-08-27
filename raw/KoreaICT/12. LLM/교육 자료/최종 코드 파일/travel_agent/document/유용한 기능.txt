@@ -1,0 +1,29 @@
+함수 이름을 콘솔 창에 출력하는 방법
+import sys
+
+def planner_agent():
+    print(f"{sys._getframe().f_code.co_name}에서 수행됨")
+
+
+
+
+
+스테이트 정보 출력하기
+    print('\nstate 정보 출력')
+    print(state)
+
+    print('\nstate 정보 출력')
+    print(state.keys())
+
+
+
+import inspect
+
+print(get_weather)
+print(get_weather.__module__)
+print(inspect.getfile(get_weather))
+print(inspect.signature(get_weather))
+
+
+
+

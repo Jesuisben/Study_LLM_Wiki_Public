@@ -1,0 +1,51 @@
+HTTP 응답 코드 : 200
+weather
+{'location': '제주', 'weather': '흐림', 'temperature': '30도'}
+<function get_weather at 0x000001CAD5EED9E0>
+chapter08.travel_agent.tools.weather_api
+E:\python\llm\llm_project\chapter08\travel_agent\tools\weather_api.py
+(destination: str, target_date: str, base_date: str, base_time: str = '0800')
+```json
+{
+  "destination": "제주",
+  "period": "2026-07-15부터 2026-07-15까지",
+  "need_flight": true,
+  "need_hotel": false,
+  "need_weather": true,
+  "summary": "김포에서 출발하여 제주로 가는 1일 출장 일정입니다. 항공편 예약이 필요하며, 당일 출장으로 호텔 숙박은 필요하지 않습니다. 현지 날씨를 확인하여 여 행 준비에 참고하세요."
+}
+```
+trip_plan = {'destination': 'unknown', 'period': 'unknown', 'need_flight': True, 'need_hotel': True, 'need_weather': True, 'summary': ''}
+type = <class 'dict'>
+HTTP 응답 코드 : 200
+
+===== EXECUTOR =====
+
+출장 준비 완료
+
+■ 목적지
+unknown
+
+■ 기간
+unknown
+
+■ 항공권
+김포 → unknown
+89,000원
+
+■ 호텔
+unknown 비즈니스 호텔
+120,000원
+
+■ 날씨
+흐림
+31도
+
+■ 총 예상비용
+209,000원
+
+■ 체크리스트
+- 노트북
+- 충전기
+- 명함
+- 출장비 카드

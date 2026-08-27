@@ -1,0 +1,214 @@
+import os
+import sys
+import warnings
+
+import streamlit as st
+
+from datetime import date, timedelta
+from dotenv import load_dotenv
+
+from langchain_core.messages import (
+    SystemMessage, HumanMessage,
+    # HumanMessage
+)
+
+from langchain_openai import ChatOpenAI
+from langchain_core._api.deprecation import LangChainPendingDeprecationWarning
+
+
+warnings.filterwarnings(
+    "ignore",
+    category=LangChainPendingDeprecationWarning
+)
+
+load_dotenv()
+
+# 프로젝트 상위 경로 추가
+sys.path.append(
+    os.path.abspath(
+        os.path.join(
+            os.path.dirname(__file__),
+            "../.."
+        )
+    )
+)
+
+from chapter09_agent.travel_agent.state import State
+from chapter09_agent.travel_agent.tools.constants import AIRPORTS
+from chapter09_agent.travel_agent.models.trip_plan import TripPlan
+from chapter09_agent.travel_agent.models.research_result import ResearchResult
+from chapter09_agent.travel_agent.models.execution_result import ExecutionResult
+from chapter09_agent.travel_agent.graph.workflow import create_graph
+
+from chapter09_agent.travel_agent.utils.file_utils import save_state
+
+# # # UI import
+from chapter09_agent.travel_agent.ui.trip_plan_view import show_trip_plan
+from chapter09_agent.travel_agent.ui.flight_view import show_flights
+from chapter09_agent.travel_agent.ui.weather_view import show_weather
+from chapter09_agent.travel_agent.ui.hotel_view import show_hotel
+
+
+# ------------------------------------------------
+# 페이지 설정
+# ------------------------------------------------
+
+st.set_page_config(
+    page_title="출장 Travel Agent",
+    layout="wide"
+)
+
+
+# ------------------------------------------------
+# 화면 중앙 60% 영역
+# ------------------------------------------------
+
+left, center, right = st.columns([2, 6, 2])
+
+
+with center:
+
+    st.title("✈️ 출장 Travel Agent")
+
+    departure = st.selectbox(
+        "출발 공항",
+        AIRPORTS
+    )
+
+    destination = st.selectbox(
+        "도착 공항",
+        AIRPORTS,
+        index=3
+    )
+
+    today = date.today()
+
+    start_date = st.date_input(
+        "출장 시작일",
+        min_value=today
+    )
+
+    end_date = st.date_input(
+        "출장 종료일",
+        min_value=today + timedelta(days=3)
+    )
+
+    # ------------------------------------------------
+    # State 초기화
+    # ------------------------------------------------
+
+    if "state" not in st.session_state:
+
+        st.session_state.state = State(
+            messages=[
+                SystemMessage(
+                    content="출장 계획을 관리하는 AI Agent"
+                )
+            ],
+            task_history=[],
+            trip_plan=TripPlan(),
+            research_result=ResearchResult(),
+            execution_result=ExecutionResult(),
+            final_report=""
+        )
+
+
+    state = st.session_state.state
+
+
+
+    # ------------------------------------------------
+    # LangGraph 생성
+    # ------------------------------------------------
+
+    @st.cache_resource
+    def load_graph():
+
+        model = ChatOpenAI(
+            model="gpt-4o"
+        )
+
+        return create_graph(model)
+
+
+    graph = load_graph()
+
+
+
+    # ------------------------------------------------
+    # 출장 계획 실행
+    # ------------------------------------------------
+    if st.button("출장 계획 생성"):
+
+        trip_plan = TripPlan(
+            departure=departure,
+            destination=destination,
+            start_date=start_date.strftime("%Y-%m-%d"),
+            end_date=end_date.strftime("%Y-%m-%d"),
+            period=f"{start_date} ~ {end_date}"
+        )
+
+        state["trip_plan"] = trip_plan
+
+        state["messages"].append(
+            HumanMessage(
+                content="출장 계획을 생성해 주세요."
+            )
+        )
+
+        # ------------------------------
+        # LangGraph 실행
+        # ------------------------------
+
+        placeholder = st.empty()
+
+        for event in graph.stream(state):
+            node = next(iter(event.keys()))
+
+            placeholder.info(f"🤖 {node.upper()} 실행 중...")
+
+            state.update(event[node])
+
+        placeholder.success("✅ 출장 계획 생성 완료")
+
+        st.session_state.state = state
+
+        save_state(state)
+
+    # ------------------------------------------------
+    # 결과 출력
+    # ------------------------------------------------
+
+    state = st.session_state.state
+
+    show_trip_plan(
+        state["trip_plan"]
+    )
+
+    research = state["research_result"]
+
+
+    show_flights(
+        research.flight_list
+    )
+
+
+    show_hotel(
+        research.hotel_list
+    )
+
+
+    show_weather(
+        research.weather
+    )
+
+    if state["final_report"]:
+
+        st.subheader(
+            "최종 보고서"
+        )
+
+        st.markdown(
+            state["final_report"]
+        )
+# end with center

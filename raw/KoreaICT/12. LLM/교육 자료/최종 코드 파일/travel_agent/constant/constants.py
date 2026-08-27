@@ -1,0 +1,28 @@
+# ============================================================
+# 에이전트를 위한 히스토리 파일
+# ============================================================
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+DATA_DIR = PROJECT_ROOT / "data"
+DATA_DIR.mkdir(exist_ok=True)
+
+AGENT_PRINT_FILE = DATA_DIR / "agent_history.txt"
+# ============================================================
+# Travel Agent 공통 상수
+# 대한민국 공항 정보
+# key   : 공항명, value : IATA 코드
+# ============================================================
+
+AIRPORTS = {
+    "김포": "GMP",
+    "인천": "ICN",
+    "김해": "PUS",
+    "제주": "CJU",
+    "부산": "PUS",
+    "대구": "TAE",
+    "광주": "KWJ",
+    "울산": "USN",
+    "청주": "CJJ"
+}

@@ -1,0 +1,43 @@
+from langchain_openai import ChatOpenAI
+from dotenv import load_dotenv
+from graph.workflow import create_graph
+from state import State
+from langchain_core.messages import (
+    SystemMessage,
+    HumanMessage
+)
+from utils.file_utils import save_state
+
+load_dotenv()
+
+model = ChatOpenAI(model="gpt-4o")
+
+graph = create_graph(model)
+
+state = State(
+    messages=[
+        SystemMessage(
+            content="너는 사용자의 출장 계획을 생성하고 관리해주는 AI 에이전트 System이야."
+        )
+    ],
+    task_history=[],
+    trip_plan={},
+    research_result={},
+    final_report=""
+)
+
+while True:
+    user_input = input("\nUser Input : ")
+
+    if user_input.lower() in [
+        "q", "quit","exit"
+    ]:
+        break
+
+    state["messages"].append(
+        HumanMessage(user_input)
+    )
+
+    state = graph.invoke(state)
+
+    save_state(state, filename=user_input)

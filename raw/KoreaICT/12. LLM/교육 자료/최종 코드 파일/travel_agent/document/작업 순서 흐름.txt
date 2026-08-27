@@ -1,0 +1,136 @@
+
+Travel Agent 작업 순서.docx 워드 문서 참조
+
+--------------------------------------------------------------------
+Travel Agent 외부 정보 수집 Tool 구현
+--------------------------------------------------------------------
+공통 상수
+
+├─constant
+│  │  constants.py : Travel Agent 공통 상수
+│  │  
+│  │  
+├─tools
+│  │  airport_api.py : 한국공항공사_실시간 항공기 운항정보 조회_GW(data.go.kr)
+│  │  weather_api.py : 기상청_단기예보 조회서비스(data.go.kr)
+│  │  hotel_api.py : 호텔 정보 API(미구현 항목으로 현재 Dummy 데이터로 생성함)
+--------------------------------------------------------------------
+Travel Agent 프로젝트 구현
+--------------------------------------------------------------------
+데이터 모델(Model) 처리 
+--------------------------------------------------------------------
+├─models
+│  │  task.py : 전체 작업 총 관리자 객체
+│  │  trip_plan.py : 출장 계획 정보
+│  │  flight_info.py : 항공편 정보
+│  │  hotel_info.py : 호텔 정보
+│  │  weather_info.py : 날씨 정보
+│  │  research_result.py : 항공편, 호텔, 날씨 조사 결과 Agent
+│  │  execution_result.py : 최종 결과 Agent
+--------------------------------------------------------------------
+상태(State) 관리
+--------------------------------------------------------------------
+Root
+│  state.py : State 정보 관리
+--------------------------------------------------------------------
+기본 UI 구현
+--------------------------------------------------------------------
+├─ui
+│  │  input_view.py : 사용자 입력(UI)
+│  │  main_view.py : 화면 배치 및 전체 흐름 제어(main_view_01.txt 참조)
+
+Root
+│  main.py	프로그램 시작
+--------------------------------------------------------------------
+플래너 Agent 생성
+--------------------------------------------------------------------
+├─utils
+│  │  file_utils.py : JSON 파일을 생성해주는 유틸리티(년월일시분초.json)
+│  │  logger_util.py : 로그 파일을 남길때 사용하는 유틸리티(저장 예시 : logs\20260804.log)
+│
+├─agents
+│  │  supervisor.py : 슈퍼 바이저(총괄 관리자) Agent
+│  │  planner.py : 출장 계획을 수립하는 Agent
+│
+├─graph
+│  │  workflow.py : Agent 관련 Node, Edge 생성(workflow01.txt 참조)
+│
+├─ui
+│  │  graph_runner.py : LangGraph 실행
+│  │  graph_loader.py : 최초 한 번 LangGraph를 생성하고, 이후에는 캐시된 객체를 사용한다.
+│  │  main_view.py : LangGraph 구축(main_view_02.txt 참조)
+
+--------------------------------------------------------------------
+출장 계획(UI에 보여 주기)
+--------------------------------------------------------------------
+├─ui
+│  │  trip_plan_view.py : 출장 계획 출력 담당자(dataframe 형식)
+│  │  result_view.py : 실행 결과 출력을 위한 메인 파일(result_view_01.txt 참조)
+│  │  main_view.py : (main_view_03.txt 참조)
+--------------------------------------------------------------------
+리서치 Agent 생성
+--------------------------------------------------------------------
+├─agents
+│  │  research.py : 리서치 에이전트 구현(항공권, 호텔, 날씨)
+
+├─graph
+│  │  workflow.py : research_agent 관련 노드 생성 및 에지 구성(workflow02.txt 참조)
+
+├─ui
+│  │  flight_view.py : 항공편 정보 출력을 위한 뷰(항공편 선택 콤보 박스)
+│  │  hotel_view.py : 호텔 정보 출력을 위한 뷰(호텔 정보 선택 콤보 박스)
+│  │  weather_view.py : 날씨 정보 출력을 위한 뷰
+│  │  result_view.py : view들을 위한 코딩(result_view_02.txt 참조)
+--------------------------------------------------------------------
+최종 보고서 생성 관련 Agent 생성
+--------------------------------------------------------------------
+├─agents
+│  │  executor.py : 최종 보고서 생성
+│  │  communicator.py
+
+├─graph
+│  │  workflow.py : executor, communicator 관련 노드 생성 및 에지 구성(workflow03.txt 참조)
+
+├─ui
+└─ └─ result_view.py : view들을 위한 코딩(result_view_03.txt 참조)
+
+
+
+
+
+
+
+
+
+
+
+G:.
+│  llm 관련 gpt 문의.txt
+│  main.py
+│  main_old.txt
+│  Travel Agent 작업 순서.docx
+│  travel_readme.txt
+│  __init__.py
+│  백업_파일 소스 전체.txt
+│  유용한 기능.txt
+│  질문 예시.txt
+│  콘솔 출력 결과.txt
+│  파일 소스 전체.txt
+│  
+│      
+├─tools
+│  │  airport_api.result.txt
+│  │  airport_api_amadeus.py
+│  │  airport_api_main.py
+│  │  airport_api_tool.py
+│  │  amadeus_auth.py
+│  │  flight_service.py
+│  │  flight_service_main.py
+│  │  hotel_api_mini_test.py
+│  │  hotel_api_mini_test_02.py
+│  │  hotel_api_mini_test_03.py
+│  │  hotel_api_mini_test_04.py
+│  │  parsing_hotel.py
+│  │  Rapid API 발급.txt
+│  │  skyscanner_api.py
+│  │  travel_tools_api.txt

@@ -1,0 +1,258 @@
+{
+    "messages": [
+        {
+            "type": "SystemMessage",
+            "content": "출장 계획을 관리하는 AI Agent"
+        },
+        {
+            "type": "HumanMessage",
+            "content": "출장 계획을 생성해 주세요."
+        },
+        {
+            "type": "AIMessage",
+            "content": "[Supervisor] agent=<AgentType.PLANNER: 'planner'> done=False description='The user has requested to create a business trip plan. Since there is no previous task history indicating the completion of the planning stage, the planner agent is selected to start organizing the trip, including determining the destination and duration.' done_at=''"
+        },
+        {
+            "type": "AIMessage",
+            "content": "[Research] 조사 완료"
+        },
+        {
+            "type": "AIMessage",
+            "content": "# 출장 보고서\n\n## 출장 개요\n\n- **출발지**: 김포\n- **도착지**: 제주\n- **기간**: 2026년 8월 5일 ~ 2026년 8월 8일\n\n## 항공편 정보\n\n- **노선**: 서울/김포 → 제주\n- **항공사**: 파라타항공\n- **편명**: WE6501\n- **가격**: 12,345원\n\n## 숙박 정보\n\n- **호텔명**: 제주 그랜드 호텔\n- **객실**: 스탠다드 더블\n- **숙박비**: 360,000원\n\n## 날씨 정보\n\n- **날씨**: 구름많음\n- **기온**: 32.0℃\n- **습도**: 75%\n- **강수확률**: 20%\n\n## 총 비용\n\n- **총 비용**: 372,345원\n\n---\n\n## 출장 준비 체크리스트\n\n1. 항공권 및 호텔 예약 확인\n2. 신분증 및 여권 준비\n3. 출장 관련 서류 및 자료 준비\n4. 충전기 및 전자 기기 준비\n5. 업무 복장 및 개인 용품 준비\n6. 날씨에 맞는 옷 준비\n7. 출장지 미팅 일정 확인\n\n출장 전에 모든 체크리스트를 확인하여 준비를 완료하시기 바랍니다. 성공적인 출장을 기원합니다!"
+        }
+    ],
+    "task_history": [
+        {
+            "agent": "planner",
+            "done": true,
+            "description": "The user has requested to create a business trip plan. Since there is no previous task history indicating the completion of the planning stage, the planner agent is selected to start organizing the trip, including determining the destination and duration.",
+            "done_at": "2026-08-05 11:54:37"
+        }
+    ],
+    "trip_plan": {
+        "departure": "김포",
+        "destination": "제주",
+        "start_date": "2026-08-05",
+        "end_date": "2026-08-08",
+        "period": "2026-08-05 ~ 2026-08-08",
+        "need_flight": true,
+        "need_hotel": true,
+        "need_weather": true,
+        "summary": "사용자는 2026년 8월 5일에 김포에서 출발하여 제주로 출장에 나서며 8월 8일에 종료합니다. 항공편과 호텔 예약이 필요하고, 제주 도착 시 날씨 확인이 필요합니다. 따라서 출발 전 항공권과 숙박 예약을 완료하고, 도착 전날 제주 지역의 날씨를 확인하여 여행 가방을 준비하면 좋습니다. 즐거운 출장 되길 바랍니다."
+    },
+    "research_result": {
+        "flight_list": [
+            {
+                "price": 12345.0,
+                "flight_number": "WE6501",
+                "airline": "파라타항공",
+                "departure": "서울/김포",
+                "arrival": "제주",
+                "departure_airport": "GMP",
+                "arrival_airport": "CJU",
+                "scheduled_time": "0715",
+                "estimated_time": "0702",
+                "status": "도착",
+                "status_eng": "ARRIVED   ",
+                "gate": "4",
+                "line": "국내",
+                "io": "I"
+            },
+            {
+                "price": 12345.0,
+                "flight_number": "RS901",
+                "airline": "에어서울",
+                "departure": "서울/김포",
+                "arrival": "제주",
+                "departure_airport": "GMP",
+                "arrival_airport": "CJU",
+                "scheduled_time": "0715",
+                "estimated_time": "0712",
+                "status": "도착",
+                "status_eng": "ARRIVED   ",
+                "gate": "5",
+                "line": "국내",
+                "io": "I"
+            },
+            {
+                "price": 12345.0,
+                "flight_number": "ZE201",
+                "airline": "이스타항공",
+                "departure": "서울/김포",
+                "arrival": "제주",
+                "departure_airport": "GMP",
+                "arrival_airport": "CJU",
+                "scheduled_time": "0720",
+                "estimated_time": "0709",
+                "status": "도착",
+                "status_eng": "ARRIVED   ",
+                "gate": "1",
+                "line": "국내",
+                "io": "I"
+            },
+            {
+                "price": 12345.0,
+                "flight_number": "7C101",
+                "airline": "제주항공",
+                "departure": "서울/김포",
+                "arrival": "제주",
+                "departure_airport": "GMP",
+                "arrival_airport": "CJU",
+                "scheduled_time": "0730",
+                "estimated_time": "0724",
+                "status": "도착",
+                "status_eng": "ARRIVED   ",
+                "gate": "4",
+                "line": "국내",
+                "io": "I"
+            },
+            {
+                "price": 12345.0,
+                "flight_number": "LJ501",
+                "airline": "진에어",
+                "departure": "서울/김포",
+                "arrival": "제주",
+                "departure_airport": "GMP",
+                "arrival_airport": "CJU",
+                "scheduled_time": "0730",
+                "estimated_time": "0715",
+                "status": "도착",
+                "status_eng": "ARRIVED   ",
+                "gate": "3",
+                "line": "국내",
+                "io": "I"
+            },
+            {
+                "price": 12345.0,
+                "flight_number": "7C151",
+                "airline": "제주항공",
+                "departure": "서울/김포",
+                "arrival": "제주",
+                "departure_airport": "GMP",
+                "arrival_airport": "CJU",
+                "scheduled_time": "0735",
+                "estimated_time": "0730",
+                "status": "도착",
+                "status_eng": "ARRIVED   ",
+                "gate": "3",
+                "line": "국내",
+                "io": "I"
+            },
+            {
+                "price": 12345.0,
+                "flight_number": "7C103",
+                "airline": "제주항공",
+                "departure": "서울/김포",
+                "arrival": "제주",
+                "departure_airport": "GMP",
+                "arrival_airport": "CJU",
+                "scheduled_time": "0735",
+                "estimated_time": "0727",
+                "status": "도착",
+                "status_eng": "ARRIVED   ",
+                "gate": "5",
+                "line": "국내",
+                "io": "I"
+            },
+            {
+                "price": 12345.0,
+                "flight_number": "TW701",
+                "airline": "티웨이항공",
+                "departure": "서울/김포",
+                "arrival": "제주",
+                "departure_airport": "GMP",
+                "arrival_airport": "CJU",
+                "scheduled_time": "0740",
+                "estimated_time": "0734",
+                "status": "도착",
+                "status_eng": "ARRIVED   ",
+                "gate": "1",
+                "line": "국내",
+                "io": "I"
+            }
+        ],
+        "hotel_list": [
+            {
+                "name": "제주 그랜드 호텔",
+                "location": "제주",
+                "address": "제주시 중앙로 100",
+                "property_class": 0,
+                "price": 120000.0,
+                "total_price": 360000.0,
+                "currency": "KRW",
+                "rating": 9.2,
+                "rating_text": "",
+                "review_count": 0,
+                "room_type": "스탠다드 더블",
+                "check_in": "",
+                "check_out": "",
+                "latitude": 0.0,
+                "longitude": 0.0,
+                "photo_url": ""
+            },
+            {
+                "name": "제주 비즈니스 호텔",
+                "location": "제주",
+                "address": "제주시 비즈니스로 25",
+                "property_class": 0,
+                "price": 95000.0,
+                "total_price": 285000.0,
+                "currency": "KRW",
+                "rating": 8.8,
+                "rating_text": "",
+                "review_count": 0,
+                "room_type": "디럭스 싱글",
+                "check_in": "",
+                "check_out": "",
+                "latitude": 0.0,
+                "longitude": 0.0,
+                "photo_url": ""
+            },
+            {
+                "name": "제주 시티 호텔",
+                "location": "제주",
+                "address": "제주시 시청길 10",
+                "property_class": 0,
+                "price": 150000.0,
+                "total_price": 450000.0,
+                "currency": "KRW",
+                "rating": 9.5,
+                "rating_text": "",
+                "review_count": 0,
+                "room_type": "프리미엄 더블",
+                "check_in": "",
+                "check_out": "",
+                "latitude": 0.0,
+                "longitude": 0.0,
+                "photo_url": ""
+            },
+            {
+                "name": "제주 리조트",
+                "location": "제주",
+                "address": "제주시 해변로 88",
+                "property_class": 0,
+                "price": 210000.0,
+                "total_price": 630000.0,
+                "currency": "KRW",
+                "rating": 9.7,
+                "rating_text": "",
+                "review_count": 0,
+                "room_type": "오션뷰 스위트",
+                "check_in": "",
+                "check_out": "",
+                "latitude": 0.0,
+                "longitude": 0.0,
+                "photo_url": ""
+            }
+        ],
+        "weather": {
+            "location": "제주",
+            "weather": "구름많음",
+            "temperature": 32.0,
+            "humidity": 75.0,
+            "rain_probability": 20.0,
+            "wind_speed": 6.6
+        }
+    },
+    "final_report": "# 출장 보고서\n\n## 출장 개요\n\n- **출발지**: 김포\n- **도착지**: 제주\n- **기간**: 2026년 8월 5일 ~ 2026년 8월 8일\n\n## 항공편 정보\n\n- **노선**: 서울/김포 → 제주\n- **항공사**: 파라타항공\n- **편명**: WE6501\n- **가격**: 12,345원\n\n## 숙박 정보\n\n- **호텔명**: 제주 그랜드 호텔\n- **객실**: 스탠다드 더블\n- **숙박비**: 360,000원\n\n## 날씨 정보\n\n- **날씨**: 구름많음\n- **기온**: 32.0℃\n- **습도**: 75%\n- **강수확률**: 20%\n\n## 총 비용\n\n- **총 비용**: 372,345원\n\n---\n\n## 출장 준비 체크리스트\n\n1. 항공권 및 호텔 예약 확인\n2. 신분증 및 여권 준비\n3. 출장 관련 서류 및 자료 준비\n4. 충전기 및 전자 기기 준비\n5. 업무 복장 및 개인 용품 준비\n6. 날씨에 맞는 옷 준비\n7. 출장지 미팅 일정 확인\n\n출장 전에 모든 체크리스트를 확인하여 준비를 완료하시기 바랍니다. 성공적인 출장을 기원합니다!"
+}

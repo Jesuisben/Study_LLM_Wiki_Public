@@ -1,0 +1,4 @@
+skill-usage.local.json
+skill-backups/
+__pycache__/
+*.py[cod]
