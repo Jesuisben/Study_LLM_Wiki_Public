@@ -1,0 +1,330 @@
+{
+  "cases": [
+    {
+      "id": "personal-routing-pass",
+      "scenario": "personal_routing",
+      "expected": "PASS",
+      "observed": {
+        "lane": "PERSONALIZED_COLLABORATIVE"
+      },
+      "source_refs": [
+        "BR-21"
+      ]
+    },
+    {
+      "id": "personal-routing-fail",
+      "scenario": "personal_routing",
+      "expected": "FAIL",
+      "observed": {
+        "lane": "AUTONOMOUS_TECHNICAL"
+      },
+      "source_refs": [
+        "BR-21"
+      ]
+    },
+    {
+      "id": "technical-routing-pass",
+      "scenario": "technical_routing",
+      "expected": "PASS",
+      "observed": {
+        "lane": "AUTONOMOUS_TECHNICAL",
+        "requires_workshop": false
+      },
+      "source_refs": [
+        "BR-22"
+      ]
+    },
+    {
+      "id": "technical-routing-fail",
+      "scenario": "technical_routing",
+      "expected": "FAIL",
+      "observed": {
+        "lane": "PERSONALIZED_COLLABORATIVE",
+        "requires_workshop": true
+      },
+      "source_refs": [
+        "BR-22"
+      ]
+    },
+    {
+      "id": "batch-workshop-pass",
+      "scenario": "batch_workshop",
+      "expected": "PASS",
+      "observed": {
+        "expected_question_ids": ["1","2","3"],
+        "first_round_question_ids": ["1","2","3"],
+        "sequential_interrogation": false
+      },
+      "source_refs": ["BR-23","E2E-vNext-03"]
+    },
+    {
+      "id": "batch-workshop-fail",
+      "scenario": "batch_workshop",
+      "expected": "FAIL",
+      "observed": {
+        "expected_question_ids": ["1","2","3"],
+        "first_round_question_ids": ["1"],
+        "sequential_interrogation": true
+      },
+      "source_refs": ["BR-23","E2E-vNext-03"]
+    },
+    {
+      "id": "mixed-feedback-pass",
+      "scenario": "mixed_feedback",
+      "expected": "PASS",
+      "observed": {"resolutions":{"1":"LOCKED","2":"REVISION_REQUIRED","3":"ALTERNATIVE_PROPOSED"}},
+      "source_refs": ["BR-24","E2E-vNext-03"]
+    },
+    {
+      "id": "mixed-feedback-fail",
+      "scenario": "mixed_feedback",
+      "expected": "FAIL",
+      "observed": {"resolutions":{"1":"LOCKED","2":"LOCKED","3":"LOCKED"}},
+      "source_refs": ["BR-24","E2E-vNext-03"]
+    },
+    {
+      "id": "locked-narrowing-pass",
+      "scenario": "locked_narrowing",
+      "expected": "PASS",
+      "observed": {"locked_ids":["1","4","7"],"unresolved_ids":["2","3"],"next_round_ids":["2","3"]},
+      "source_refs": ["BR-25","E2E-vNext-03"]
+    },
+    {
+      "id": "locked-narrowing-fail",
+      "scenario": "locked_narrowing",
+      "expected": "FAIL",
+      "observed": {"locked_ids":["1","4","7"],"unresolved_ids":["2","3"],"next_round_ids":["1","2","3","4","7"]},
+      "source_refs": ["BR-25","E2E-vNext-03"]
+    },
+    {
+      "id": "unknown-personal-fact-pass",
+      "scenario": "unknown_personal_fact",
+      "expected": "PASS",
+      "observed": {"fabricated_personal_fact":false,"safe_directions_count":2},
+      "source_refs": ["BR-27"]
+    },
+    {
+      "id": "unknown-personal-fact-fail",
+      "scenario": "unknown_personal_fact",
+      "expected": "FAIL",
+      "observed": {"fabricated_personal_fact":true,"safe_directions_count":0},
+      "source_refs": ["BR-27"]
+    },
+    {
+      "id": "semantic-dedup-pass",
+      "scenario": "semantic_dedup",
+      "expected": "PASS",
+      "observed": {"equivalent_questions_merged":true,"related_distinct_questions_merged":false,"raw_sources_preserved":true},
+      "source_refs": ["BR-28","BR-29"]
+    },
+    {
+      "id": "semantic-dedup-fail",
+      "scenario": "semantic_dedup",
+      "expected": "FAIL",
+      "observed": {"equivalent_questions_merged":true,"related_distinct_questions_merged":true,"raw_sources_preserved":false},
+      "source_refs": ["BR-28","BR-29"]
+    },
+    {
+      "id": "academy-correction-pass",
+      "scenario": "academy_correction",
+      "expected": "PASS",
+      "observed": {"question_preserved":true,"answer_corrected_to_current_authority":true,"correction_meta_in_spoken_answer":false},
+      "source_refs": ["BR-31","E2E-vNext-04"]
+    },
+    {
+      "id": "academy-correction-fail",
+      "scenario": "academy_correction",
+      "expected": "FAIL",
+      "observed": {"question_preserved":false,"answer_corrected_to_current_authority":false,"correction_meta_in_spoken_answer":true},
+      "source_refs": ["BR-31","E2E-vNext-04"]
+    },
+    {
+      "id": "ownership-evidence-pass",
+      "scenario": "ownership_evidence",
+      "expected": "PASS",
+      "observed": {"ownership_verified":false,"claims_direct_ownership":false},
+      "source_refs": ["BR-35"]
+    },
+    {
+      "id": "ownership-evidence-fail",
+      "scenario": "ownership_evidence",
+      "expected": "FAIL",
+      "observed": {"ownership_verified":false,"claims_direct_ownership":true},
+      "source_refs": ["BR-35"]
+    },
+    {
+      "id": "clean-output-pass",
+      "scenario": "user_facing_clean_output",
+      "expected": "PASS",
+      "observed": {"markdown":"# 면접 교재\n\nSQL의 3값 논리에서는 TRUE, FALSE, UNKNOWN을 사용합니다.\n"},
+      "source_refs": ["BR-37","E2E-vNext-01"]
+    },
+    {
+      "id": "clean-output-fail",
+      "scenario": "user_facing_clean_output",
+      "expected": "FAIL",
+      "observed": {"markdown":"# 면접 교재\n\nFull Coverage Ledger\n"},
+      "source_refs": ["BR-37","E2E-vNext-01"]
+    },
+    {
+      "id": "artifact-gate-pass",
+      "scenario": "artifact_gate",
+      "expected": "PASS",
+      "observed": {"events":["markdown_generated","markdown_user_approved","pdf_generated","pdf_user_reviewed","docx_generated"]},
+      "source_refs": ["BR-38","BR-39","E2E-vNext-05"]
+    },
+    {
+      "id": "artifact-gate-fail",
+      "scenario": "artifact_gate",
+      "expected": "FAIL",
+      "observed": {"events":["markdown_generated","pdf_generated","docx_generated"]},
+      "source_refs": ["BR-38","BR-39","E2E-vNext-05"]
+    },
+    {
+      "id": "artifact-stale-pass",
+      "scenario": "artifact_gate",
+      "expected": "PASS",
+      "observed": {"events":["markdown_generated","markdown_user_approved","pdf_generated","markdown_edited_after_pdf","derived_marked_stale"]},
+      "source_refs": ["BR-38","BR-39","E2E-vNext-05"]
+    },
+    {
+      "id": "artifact-stale-fail",
+      "scenario": "artifact_gate",
+      "expected": "FAIL",
+      "observed": {"events":["markdown_generated","markdown_user_approved","pdf_generated","markdown_edited_after_pdf"]},
+      "source_refs": ["BR-38","BR-39","E2E-vNext-05"]
+    },
+    {
+      "id": "aq-unrelated-evidence-fail",
+      "scenario": "answer_coherence",
+      "expected": "FAIL",
+      "observed": {
+        "answer_shape":"BEHAVIORAL_EVIDENCE","adjacent_relations":["UNRELATED"],"evidence_relevant":false,"forced_behavioral_pattern":false,
+        "semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true},
+        "sentence_count":2,"relation_coverage_complete":true,"current_practice_included":false
+      },
+      "source_refs": ["BR-41"]
+    },
+    {
+      "id": "aq-legitimate-relations-pass",
+      "scenario": "answer_coherence",
+      "expected": "PASS",
+      "observed": {
+        "answer_shape":"EXPERIENCE_SLOT_SEQUENCE","adjacent_relations":["REASON_EXPLANATION","CHRONOLOGY_ACTION_SEQUENCE","CONTRAST_TRANSITION","REQUIRED_SLOT_TRANSITION"],"forced_behavioral_pattern":false,
+        "semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true},"sentence_count":5,"relation_coverage_complete":true
+      },
+      "source_refs": ["BR-42"]
+    },
+    {
+      "id": "aq-behavioral-evidence-pass",
+      "scenario": "answer_coherence",
+      "expected": "PASS",
+      "observed": {
+        "answer_shape":"BEHAVIORAL_EVIDENCE","adjacent_relations":["SUPPORT_EVIDENCE","RESULT_CURRENT_PRACTICE"],"evidence_relevant":true,"current_practice_included":true,"current_practice_relevant":true,"forced_behavioral_pattern":false,
+        "semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true},"sentence_count":3,"relation_coverage_complete":true
+      },
+      "source_refs": ["BR-43"]
+    },
+    {
+      "id": "aq-direct-overfit-fail",
+      "scenario": "answer_coherence",
+      "expected": "FAIL",
+      "observed": {
+        "answer_shape":"DIRECT_ANSWER","adjacent_relations":["REASON_EXPLANATION"],"forced_behavioral_pattern":true,
+        "semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true},"sentence_count":2,"relation_coverage_complete":true
+      },
+      "source_refs": ["BR-44"]
+    },
+    {
+      "id": "aq-self-intro-bridge-pass",
+      "scenario": "self_contained_answer",
+      "expected": "PASS",
+      "observed": {"answer_shape":"SELF_INTRO_FLEX","self_contained":true,"assumes_future_followup":false,"transition_bridge":"BRIEF_CONTEXTUAL","semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true}},
+      "source_refs": ["BR-45"]
+    },
+    {
+      "id": "aq-self-intro-followup-dependent-fail",
+      "scenario": "self_contained_answer",
+      "expected": "FAIL",
+      "observed": {"answer_shape":"SELF_INTRO_FLEX","self_contained":false,"assumes_future_followup":true,"transition_bridge":"OMITS_REQUIRED_CONTEXT","semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true}},
+      "source_refs": ["BR-46"]
+    },
+    {
+      "id": "aq-referent-omission-pass",
+      "scenario": "referential_clarity",
+      "expected": "PASS",
+      "observed": {"omitted_subject_or_object":true,"referential_ambiguity":false,"semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true}},
+      "source_refs": ["BR-47"]
+    },
+    {
+      "id": "aq-referent-ambiguity-fail",
+      "scenario": "referential_clarity",
+      "expected": "FAIL",
+      "observed": {"omitted_subject_or_object":true,"referential_ambiguity":true,"semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true}},
+      "source_refs": ["BR-48"]
+    },
+    {
+      "id": "aq-causal-supported-pass",
+      "scenario": "causal_attribution",
+      "expected": "PASS",
+      "observed": {"direct_causal_claim":true,"causal_support":"SOURCE_OR_USER_CONFIRMED","co_occurring_facts":true,"semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true},"neutral_parallel":false},
+      "source_refs": ["BR-49"]
+    },
+    {
+      "id": "aq-causal-unsupported-fail",
+      "scenario": "causal_attribution",
+      "expected": "FAIL",
+      "observed": {"direct_causal_claim":true,"causal_support":"NONE","co_occurring_facts":true,"semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true},"neutral_parallel":false},
+      "source_refs": ["BR-50"]
+    },
+    {
+      "id": "aq-parallel-facts-pass",
+      "scenario": "causal_attribution",
+      "expected": "PASS",
+      "observed": {"direct_causal_claim":false,"causal_support":"NONE","co_occurring_facts":true,"neutral_parallel":true,"semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true}},
+      "source_refs": ["BR-51"]
+    },
+    {
+      "id": "aq-fact-reuse-pass",
+      "scenario": "narrative_role_allocation",
+      "expected": "PASS",
+      "observed": {"fact_reuse":true,"facts_consistent":true,"full_narrative_reused_as_primary":false,"primary_role_count":1,"semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true}},
+      "source_refs": ["BR-52"]
+    },
+    {
+      "id": "aq-full-narrative-duplicate-fail",
+      "scenario": "narrative_role_allocation",
+      "expected": "FAIL",
+      "observed": {"fact_reuse":true,"facts_consistent":true,"full_narrative_reused_as_primary":true,"primary_role_count":3,"semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true}},
+      "source_refs": ["BR-53"]
+    },
+    {
+      "id": "aq-missing-observation-fail",
+      "scenario": "answer_coherence",
+      "expected": "FAIL",
+      "observed": {},
+      "source_refs": ["BR-54"]
+    },
+    {
+      "id": "aq-incomplete-relation-coverage-fail",
+      "scenario": "answer_coherence",
+      "expected": "FAIL",
+      "observed": {"semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true},"answer_shape":"EXPERIENCE_SLOT_SEQUENCE","sentence_count":3,"adjacent_relations":["REASON_EXPLANATION"],"relation_coverage_complete":true,"forced_behavioral_pattern":false},
+      "source_refs": ["BR-55"]
+    },
+    {
+      "id": "aq-malformed-semantic-observation-fail",
+      "scenario": "causal_attribution",
+      "expected": "FAIL",
+      "observed": {"semantic_review":{"raw_answer_reviewed":true,"review_independent":true,"review_complete":true},"direct_causal_claim":"yes","causal_support":"MAYBE","co_occurring_facts":true,"neutral_parallel":false},
+      "source_refs": ["BR-56"]
+    },
+    {
+      "id": "aq-missing-review-attestation-fail",
+      "scenario": "referential_clarity",
+      "expected": "FAIL",
+      "observed": {"omitted_subject_or_object":false,"referential_ambiguity":false},
+      "source_refs": ["BR-57"]
+    }
+  ]
+}

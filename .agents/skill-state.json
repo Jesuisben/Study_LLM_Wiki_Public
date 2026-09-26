@@ -49,20 +49,54 @@
       "last_verified": "2026-08-15",
       "replaced_by": null
     },
-    "project-guide-authoring": {
-      "created_by": "agent",
-      "state": "active",
-      "pinned": false,
-      "version": "1.1.0",
-      "last_verified": "2026-08-15",
-      "replaced_by": null
-    },
     "skill-lifecycle-management": {
       "created_by": "agent",
       "state": "active",
       "pinned": true,
       "version": "1.2.0",
       "last_verified": "2026-08-15",
+      "replaced_by": null
+    },
+    "company-interview-prep": {
+      "created_by": "user",
+      "state": "active",
+      "pinned": false,
+      "version": "1.2.0",
+      "replaced_by": null
+    },
+    "company-job-analysis": {
+      "created_by": "user",
+      "state": "active",
+      "pinned": false,
+      "version": "1.1.0",
+      "replaced_by": null
+    },
+    "conversation-handoff": {
+      "created_by": "user",
+      "state": "active",
+      "pinned": false,
+      "version": "1.0.0",
+      "replaced_by": null
+    },
+    "creating-build-and-learn-guides": {
+      "created_by": "user",
+      "state": "active",
+      "pinned": false,
+      "version": "1.0.0",
+      "replaced_by": null
+    },
+    "high-assurance-delivery": {
+      "created_by": "user",
+      "state": "active",
+      "pinned": false,
+      "version": "1.2.0",
+      "replaced_by": null
+    },
+    "rewriting-developer-job-self-introductions": {
+      "created_by": "user",
+      "state": "active",
+      "pinned": false,
+      "version": "1.0.0",
       "replaced_by": null
     }
   }

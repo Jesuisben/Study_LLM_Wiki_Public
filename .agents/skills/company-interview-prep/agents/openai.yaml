@@ -1,0 +1,12 @@
+interface:
+  display_name: "Company Interview Prep"
+  short_description: "범용 또는 회사별 신입·주니어 웹 개발자 면접 준비에서 이력서, 지원서, 프로젝트, 채용공고, 학원 면접자료를 근거로 교재·예상질문·프로젝트 방어 자료가 필요할 때 사용한다."
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+policy:
+  products:
+  - "chatgpt"
+  - "codex"
+  - "api"
+  - "atlas"
+  allow_implicit_invocation: true

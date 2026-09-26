@@ -13,6 +13,13 @@
 
 ## 현재 로그
 
+## [2026-09-26] update | Skill 인벤토리·라우팅·상태 동기화
+
+- 사용자가 추가·삭제한 Skill 변경을 기준으로 `.agents/skill-state.json`, `AGENTS.md` 라우팅 표, `README.md` Skill 목록을 현재 활성 폴더와 맞췄다.
+- 새 Skill 6개를 사용자 작성·활성 상태로 등록하고 버전을 `SKILL.md` frontmatter와 맞췄다. 사용자가 삭제한 `project-guide-authoring`의 오래된 라우팅·목록·상태 기록은 제거했으며, 신규 Skill의 책임 경계를 각각 라우팅했다. 콘텐츠 품질을 전수 검증한 것은 아니므로 새 항목의 `last_verified`는 설정하지 않았다.
+- `raw/`는 읽거나 수정하지 않았다. `.agents/skills/`의 사용자 작성 파일은 수정하지 않았고, 기존 삭제 변경도 복구하지 않았다.
+- Skill 구조 validator는 `skills=13 errors=0`으로 통과했다. Git 변경 범위는 완료 보고에 명시하며 commit·push는 수행하지 않았다.
+
 ## [2026-08-28] delete | 공개용 교육 데이터·바이너리 정리와 보존 판단
 
 - 사용자의 명시적 삭제 요청에 따라 중학교 졸업자 통계 XLSX 1개(60,825 bytes)와 고양이·개 교육 데이터 JPG 4,020개(91,271,268 bytes), 합계 4,021개·91,332,093 bytes를 정확한 경로·파일 수·확장자·reparse point 부재를 재확인한 뒤 삭제했다.

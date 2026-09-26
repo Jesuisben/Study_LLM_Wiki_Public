@@ -125,12 +125,17 @@ wiki/log.md
 | Skill | 역할 |
 |---|---|
 | `llm-wiki-vault` | Wiki ingest, 질의 보존, 링크·출처·구조 관리 |
-| `project-guide-authoring` | 독립적으로 따라 할 수 있는 프로젝트 제작 가이드 작성 |
+| `creating-build-and-learn-guides` | 초심자용 프로젝트 제작·학습 가이드 작성 |
 | `evidence-aware-content-auditing` | 문서·코드·데이터를 근거 중심으로 검토 |
 | `local-file-cleanup` | 파일·폴더 정리 전후 안전 점검 |
 | `aws-architecture-interview-drawio` | 실제 프로젝트 근거를 바탕으로 AWS 구조 확인 및 다이어그램 작성 |
 | `applied-ml-project-scoping` | ML 프로젝트의 데이터·라벨·실현 가능성 검토 |
 | `python-jupyter-study-support` | Python·Jupyter 학습 및 실행 문제 진단 |
+| `company-interview-prep` | 범용·회사별 개발자 면접 교재와 프로젝트 방어 준비 |
+| `company-job-analysis` | 회사·채용공고 조사와 지원·입사 의사결정 |
+| `conversation-handoff` | 명시적으로 요청한 대화·작업 인계 |
+| `high-assurance-delivery` | 명시적으로 요청한 고도화 제작·수정·검증 |
+| `rewriting-developer-job-self-introductions` | 기존 개발자 이력서·자기소개서 재구성 |
 | `skill-lifecycle-management` | Skill 생성·개선·상태 관리·정리 |
 
 Skill은 특정 대화 한 번에만 사용할 답변이 아니라, 이후 유사한 작업에서도 다시 활용할 수 있는 **절차와 판단 기준**을 저장하는 용도로 사용합니다.

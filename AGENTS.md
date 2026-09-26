@@ -138,13 +138,17 @@ Skill은 공개 `SKILL.md` 형식과 저장소 상대 경로를 사용한다. �
 | 작업 | 반드시 읽을 Skill |
 |---|---|
 | Wiki ingest·일반 질문 답변·query 보존·lint·update·Study Guide·출처·링크 검증 | `.agents/skills/llm-wiki-vault/SKILL.md` |
-| 완전한 코드·명령·설명·검증을 갖춘 독립 프로젝트 제작 가이드 생성·수정 | `.agents/skills/project-guide-authoring/SKILL.md`의 guide authoring mode |
-| 사용자가 지정한 기존 프로젝트 가이드를 실제 프로젝트로 구현 | `.agents/skills/project-guide-authoring/SKILL.md`의 implementation mode와 대상 프로젝트의 `AGENTS.md` |
+| 초심자용 end-to-end 프로젝트 제작·학습 가이드 작성 (제작과 이해가 모두 목표) | `.agents/skills/creating-build-and-learn-guides/SKILL.md` |
 | 학습 아카이브·문서·코드·데이터의 읽기 전용 증거 감사 | `.agents/skills/evidence-aware-content-auditing/SKILL.md` |
 | 로컬 파일·폴더 삭제·정리·이동 전후 안전 점검 | `.agents/skills/local-file-cleanup/SKILL.md` |
 | AWS 아키텍처 사실 확인·면접용 draw.io/diagrams.net 다이어그램 생성·검증 | `.agents/skills/aws-architecture-interview-drawio/SKILL.md` |
 | ML 프로젝트의 데이터·label·claim·범위·실현 가능성 평가 | `.agents/skills/applied-ml-project-scoping/SKILL.md` |
 | Python·Jupyter·pandas 초보 학습과 실행 문제 진단 | `.agents/skills/python-jupyter-study-support/SKILL.md` |
+| 범용·회사별 신입/주니어 개발자 면접 교재·예상 질문·프로젝트 방어 준비 | `.agents/skills/company-interview-prep/SKILL.md` |
+| 회사·채용공고 조사와 `회사분석_마스터.md` 기반 지원·입사 의사결정 | `.agents/skills/company-job-analysis/SKILL.md` |
+| 진행 중인 작업을 새 대화·세션·작업공간으로 명시적으로 넘기기 | `.agents/skills/conversation-handoff/SKILL.md` |
+| 사용자가 명시한 `고도화 제작`·`고도화 수정`·`고도화 검증` | `.agents/skills/high-assurance-delivery/SKILL.md` |
+| 기존 신입·주니어 개발자 이력서/자기소개서 재구성 | `.agents/skills/rewriting-developer-job-self-introductions/SKILL.md` |
 | Skill 생성·수정·중복·상태·archive·복원·삭제 | `.agents/skills/skill-lifecycle-management/SKILL.md` |
 
 - 상세 절차·예외·검증기를 `AGENTS.md`에 중복 복사하지 않고 관련 Skill의 `references/`, `scripts/`, `templates/`, `assets/`에 둔다.
